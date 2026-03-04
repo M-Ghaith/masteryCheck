@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Mastery Exam</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --error: #ef4444;
+      --error-light: #fee2e2;
+      --selected: #e0e7ff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 30px;
+      margin-top: 40px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      color: var(--text);
+    }
+
+    /* Typography for code blocks */
+    pre {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    code {
+      font-family: monospace;
+      background: #f1f5f9;
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #b91c1c;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      background-color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* Quiz Options */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .option {
+      padding: 16px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+      font-size: 16px;
+      text-align: left;
+    }
+
+    .option:hover {
+      border-color: var(--primary);
+      background-color: var(--bg);
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      background-color: var(--selected);
+    }
+
+    /* Quiz Header */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Results Review Section */
+    .score-banner {
+      text-align: center;
+      padding: 30px;
+      background: var(--bg);
+      border-radius: 8px;
+      margin-bottom: 30px;
+    }
+
+    .score-banner h2 {
+      font-size: 36px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .review-option {
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .review-option.correct {
+      background-color: var(--success-light);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .review-option.incorrect {
+      background-color: var(--error-light);
+      border-color: var(--error);
+      color: #991b1b;
+    }
+
+    .rationale-box {
+      margin-top: 15px;
+      padding: 15px;
+      background: #f3f4f6;
+      border-left: 4px solid var(--primary);
+      border-radius: 4px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div id="start-screen">
+      <h1>JavaScript Assessment</h1>
+      <p>Test your knowledge of JavaScript concepts. You will not receive feedback during the test. Your score and explanations will be provided at the very end.</p>
+      <button class="btn" onclick="startQuiz()">Start Exam</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-header">
+        <h3 id="question-title">Question</h3>
+        <span class="progress" id="progress-text">1 / 5</span>
+      </div>
+
+      <div id="question-content"></div>
+      <div class="options-grid" id="options-container"></div>
+
+      <div class="navigation">
+        <button class="btn" id="prev-btn" onclick="prevQuestion()" style="background-color: var(--text-muted);">Previous</button>
+        <button class="btn" id="next-btn" onclick="nextQuestion()">Next</button>
+      </div>
+    </div>
+
+    <div id="results-screen" class="hidden">
+      <div class="score-banner">
+        <h2>Exam Complete!</h2>
+        <p>Your Score: <strong id="score-text">0 / 0</strong> (<span id="score-percentage">0%</span>)</p>
+        <button class="btn" onclick="location.reload()" style="margin-top: 15px;">Restart Exam</button>
+      </div>
+
+      <h3>Review Your Answers</h3>
+      <div id="review-container"></div>
+    </div>
+  </div>
+
+  <script>
+    // Paste your generated JSON questions here
+    const quizData = {
+      "questions": [
+        {
+          "question": "Predict the output of this array operation.\n\n<pre>const arr = [1];\narr.push(2);\nconsole.log(arr.length);</pre>",
+          "answerOptions": [
+            { "text": "2", "rationale": "Even though the array is declared with 'const', its internal contents can still be mutated. Pushing an item increases its length to 2.", "isCorrect": true },
+            { "text": "1", "rationale": "The push method successfully adds the item to the array.", "isCorrect": false },
+            { "text": "TypeError", "rationale": "Const prevents reassigning the variable name to a new array, but it does not freeze the internal contents of the existing array.", "isCorrect": false },
+            { "text": "undefined", "rationale": "Length is a standard property of arrays and evaluates cleanly.", "isCorrect": false }
+          ]
+        },
+        {
+          "question": "Predict the output of this strict inequality check.\n\n<pre>console.log(5 !== \"5\");</pre>",
+          "answerOptions": [
+            { "text": "true", "rationale": "The strictly-not-equal operator (!==) checks both value and data type. Because one is a number and the other is a string, it is 'true' that they are strictly not equal.", "isCorrect": true },
+            { "text": "false", "rationale": "This would be the result of the loose inequality operator (!=), which coerces the string to a number before comparing.", "isCorrect": false },
+            { "text": "undefined", "rationale": "A comparison operator always results in a boolean (true or false).", "isCorrect": false },
+            { "text": "TypeError", "rationale": "JavaScript allows comparing different data types; it does not throw an error.", "isCorrect": false }
+          ]
+        },
+        {
+          "question": "Fill in the blank to manually trigger an error if the user does not exist.\n\n<pre>if (!user) {\n  _______ new Error('User not found');\n}</pre>",
+          "answerOptions": [
+            { "text": "throw", "rationale": "The 'throw' statement lets you create custom errors and immediately halts execution to find the nearest catch block.", "isCorrect": true },
+            { "text": "catch", "rationale": "You 'catch' an error after it happens; you don't 'catch' a new error into existence.", "isCorrect": false },
+            { "text": "return", "rationale": "Returning an error object just passes the object back normally; it does not trigger the error handling mechanism.", "isCorrect": false },
+            { "text": "log", "rationale": "Console logging an error just prints text; it doesn't halt the code execution like a real exception.", "isCorrect": false }
+          ]
+        }
+      ]
+    };
+
+    const questions = quizData.questions;
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null); // Stores the index of selected options
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const questionContent = document.getElementById('question-content');
+    const optionsContainer = document.getElementById('options-container');
+    const progressText = document.getElementById('progress-text');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    function startQuiz() {
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      progressText.innerText = `${currentIndex + 1} / ${questions.length}`;
+
+      // Handle simple markdown-to-HTML for bold/code if needed, but pre/code tags in data handle the layout
+      questionContent.innerHTML = `<p>${q.question.replace(/\n/g, '<br>')}</p>`;
+
+      optionsContainer.innerHTML = '';
+      q.answerOptions.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = `option ${userAnswers[currentIndex] === index ? 'selected' : ''}`;
+        btn.innerText = option.text;
+        btn.onclick = () => selectOption(index);
+        optionsContainer.appendChild(btn);
+      });
+
+      // Handle navigation buttons
+      prevBtn.style.display = currentIndex === 0 ? 'none' : 'block';
+
+      if (currentIndex === questions.length - 1) {
+        nextBtn.innerText = "Submit Exam";
+        nextBtn.style.backgroundColor = "var(--success)";
+      } else {
+        nextBtn.innerText = "Next";
+        nextBtn.style.backgroundColor = "var(--primary)";
+      }
+
+      // Disable Next/Submit if no option is selected
+      nextBtn.disabled = userAnswers[currentIndex] === null;
+    }
+
+    function selectOption(index) {
+      userAnswers[currentIndex] = index;
+      renderQuestion(); // Re-render to show selected state and enable Next button
+    }
+
+    function nextQuestion() {
+      if (currentIndex === questions.length - 1) {
+        submitQuiz();
+      } else {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function submitQuiz() {
+      quizScreen.classList.add('hidden');
+      resultsScreen.classList.remove('hidden');
+      renderResults();
+    }
+
+    function renderResults() {
+      let score = 0;
+      const reviewContainer = document.getElementById('review-container');
+      reviewContainer.innerHTML = '';
+
+      questions.forEach((q, qIndex) => {
+        const selectedOptionIndex = userAnswers[qIndex];
+        const selectedOption = q.answerOptions[selectedOptionIndex];
+
+        if (selectedOption && selectedOption.isCorrect) {
+          score++;
+        }
+
+        // Build Review Card
+        const reviewCard = document.createElement('div');
+        reviewCard.className = 'review-item';
+
+        let cardHTML = `<h4>Question ${qIndex + 1}</h4>`;
+        cardHTML += `<p>${q.question.replace(/\n/g, '<br>')}</p>`;
+
+        q.answerOptions.forEach((opt, optIndex) => {
+          let optionClass = 'review-option';
+          let icon = '';
+
+          if (opt.isCorrect) {
+            optionClass += ' correct';
+            icon = '✓ ';
+          } else if (selectedOptionIndex === optIndex && !opt.isCorrect) {
+            optionClass += ' incorrect';
+            icon = '✗ ';
+          }
+
+          cardHTML += `<div class="${optionClass}">${icon}${opt.text}</div>`;
+        });
+
+        // Add Rationale
+        const correctOption = q.answerOptions.find(opt => opt.isCorrect);
+        cardHTML += `
+          <div class="rationale-box">
+            <strong>Explanation:</strong> ${correctOption.rationale}
+          </div>
+        `;
+
+        reviewCard.innerHTML = cardHTML;
+        reviewContainer.appendChild(reviewCard);
+      });
+
+      // Update Score Banner
+      const percentage = Math.round((score / questions.length) * 100);
+      document.getElementById('score-text').innerText = `${score} / ${questions.length}`;
+      document.getElementById('score-percentage').innerText = `${percentage}%`;
+    }
+  </script>
+</body>
+</html>
